@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import * as Sentry from '@sentry/react'
 import { supabase } from '../lib/supabase'
 import { extractPalette, applyPalette } from '../lib/palette'
@@ -58,6 +58,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  // true só quando o perfil não pôde ser carregado (ex.: sem internet). Enquanto
+  // o perfil não chega, o App mostra o carregamento — nunca a tela de planos.
+  const [perfilFalhou, setPerfilFalhou] = useState(false)
+  const ultimaBusca = useRef(0)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -77,6 +81,8 @@ export function AuthProvider({ children }) {
       setDemoAtivo(session?.user?.id === DEMO_USER_ID)
       setUser(session?.user ?? null)
       if (session?.user) {
+        // Trocou de conta: descarta o perfil anterior pra não misturar planos.
+        setProfile(p => (p && p.id !== session.user.id ? null : p))
         Sentry.setUser({ id: session.user.id, email: session.user.email })
         fetchProfile(session.user.id, session.user.email)
       } else {
@@ -89,18 +95,32 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function fetchProfile(userId, userEmail) {
-    try {
-      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('offline')), 5000))
-      const query = supabase.from('profiles').select('*').eq('id', userId).single()
-      const { data } = await Promise.race([query, timeout])
-      setProfile(data)
-      if (data?.cover_url) extractPalette(data.cover_url).then(applyPalette)
-      if (userEmail && !data?.email) {
-        supabase.from('profiles').update({ email: userEmail }).eq('id', userId).then(() => {})
+    const busca = ++ultimaBusca.current
+    setPerfilFalhou(false)
+    // Logo na abertura o token pode estar sendo renovado e a primeira leitura
+    // volta vazia — antes isso fazia a tela de planos piscar. Tenta de novo.
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      try {
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('offline')), 5000))
+        const query = supabase.from('profiles').select('*').eq('id', userId).single()
+        const { data } = await Promise.race([query, timeout])
+        if (data) {
+          setProfile(data)
+          if (data.cover_url) extractPalette(data.cover_url).then(applyPalette)
+          if (userEmail && !data.email) {
+            supabase.from('profiles').update({ email: userEmail }).eq('id', userId).then(() => {})
+          }
+          setLoading(false)
+          return
+        }
+      } catch {
+        // sem internet / demorou demais — tenta de novo
       }
-    } catch {
-      // sem internet — continua sem perfil
-    } finally {
+      if (busca !== ultimaBusca.current) return // uma busca mais nova assumiu
+      await new Promise(r => setTimeout(r, 600 * (tentativa + 1)))
+    }
+    if (busca === ultimaBusca.current) {
+      setPerfilFalhou(true)
       setLoading(false)
     }
   }
@@ -210,6 +230,7 @@ export function AuthProvider({ children }) {
       hasRelatorioAvancado: hasRelatorioAvancado || isDemo,
       isAdmin: !!profile?.is_admin,
       isDemo,
+      perfilFalhou,
     }}>
       {children}
     </AuthContext.Provider>

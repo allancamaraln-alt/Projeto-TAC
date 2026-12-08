@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { DEMO_EVENT } from '../lib/demo'
+import IosSpinner from './IosSpinner'
 
 const CADASTRO = '/entrar?modo=cadastro&plano=professional'
 
@@ -127,7 +128,7 @@ export function DemoEntrar() {
           </>
         ) : (
           <>
-            <span className="inline-block w-8 h-8 border-[3px] border-slate-700 border-t-sky-400 rounded-full animate-spin" />
+            <IosSpinner size={34} color="#cbd5e1" label="Abrindo a demonstração" />
             <p className="mt-4 font-semibold">Abrindo o ClimaPro por dentro…</p>
             <p className="text-sm text-slate-400 mt-1">Conta de demonstração com dados fictícios</p>
           </>

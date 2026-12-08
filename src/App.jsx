@@ -12,6 +12,7 @@ import Login from './pages/Login'
 import Paywall from './pages/Paywall'
 import Landing from './pages/Landing'
 import { DemoBanner, DemoConvite, DemoEntrar } from './components/DemoMode'
+import { TelaCarregando } from './components/IosSpinner'
 
 // Inicializar Sentry
 Sentry.init({
@@ -54,11 +55,7 @@ const PmocExecucaoForm     = lazy(() => import('./pages/PmocExecucaoForm'))
 const PmocHistorico        = lazy(() => import('./pages/PmocHistorico'))
 
 function PageLoader() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <span className="w-7 h-7 border-[3px] border-gray-200 border-t-sky-500 rounded-full animate-spin" />
-    </div>
-  )
+  return <TelaCarregando />
 }
 
 
@@ -96,27 +93,13 @@ function TrialBanner() {
 }
 
 function AppContent() {
-  const { user, loading, isActive, isAdmin, isDemo } = useAuth()
+  const { user, profile, loading, isActive, isAdmin, isDemo, perfilFalhou } = useAuth()
   const location = useLocation()
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(160deg, rgb(var(--ac)) 0%, rgb(var(--ac-dk)) 100%)' }}>
-        <div className="text-center animate-fade-in">
-          <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center shadow-2xl mx-auto mb-4">
-            <span className="text-4xl">❄️</span>
-          </div>
-          <p className="text-white text-xl font-extrabold tracking-tight">ClimaPro</p>
-          <p className="ac-text-sf text-sm mt-1 font-medium">Carregando...</p>
-          <div className="mt-5 flex justify-center gap-1.5">
-            <span className="w-2 h-2 ac-bg-md rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-2 h-2 ac-bg-md rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-2 h-2 ac-bg-md rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // Logado mas o perfil ainda não chegou: continua carregando. Sem isso o app
+  // achava que não havia plano e mostrava a tela de planos por ~2s.
+  if (loading || (user && !profile && !perfilFalhou)) return <TelaCarregando />
+
 
   if (!user) {
     if (location.pathname === '/entrar') return <Login />
