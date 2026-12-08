@@ -193,9 +193,9 @@ const DEPOIS = [
 ]
 
 const PASSOS = [
-  { titulo: 'Cadastre o cliente', desc: 'Só o nome e o WhatsApp. Leva 10 segundos.' },
-  { titulo: 'Crie o serviço e mande o orçamento', desc: 'O PDF sai pronto, com o seu nome, e vai direto pro WhatsApp do cliente.' },
-  { titulo: 'Acompanhe e receba', desc: 'Veja o que falta cobrar, o que já entrou e quando é a próxima revisão de cada cliente.' },
+  { titulo: 'Cadastre o cliente', desc: 'Nome e WhatsApp. Pronto.' },
+  { titulo: 'Mande o orçamento', desc: 'PDF profissional com o seu nome, direto no WhatsApp do cliente.' },
+  { titulo: 'Receba e fature mais', desc: 'O app lembra quem cobrar e quando chamar o cliente de novo.' },
 ]
 
 const FEATURES = [
@@ -594,8 +594,8 @@ export default function Landing() {
             </h1>
 
             <p style={{ fontSize: isMobile ? 17.5 : 19, color: '#cbd5e1', lineHeight: 1.6, margin: '0 0 30px' }}>
-              Mande orçamento em PDF pelo WhatsApp em 1 minuto, receba aviso na hora da próxima limpeza do cliente
-              e saiba <strong style={{ color: C.ink }}>exatamente quanto você ganhou no mês</strong>. Tudo no celular.
+              Orçamento no WhatsApp em 1 minuto, cliente voltando todo ano
+              e <strong style={{ color: C.ink }}>o seu faturamento na palma da mão</strong>.
             </p>
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -610,8 +610,8 @@ export default function Landing() {
                 </span>
               ))}
             </div>
-            <p style={{ color: C.mut, fontSize: 13.5, margin: '14px 0 0' }}>
-              Planos a partir de <strong style={{ color: C.ink }}>R$ 19,99/mês</strong> no anual (R$ 239,90 de uma vez) ou R$ 39,90 no mensal.
+            <p style={{ color: C.mut, fontSize: 14, margin: '14px 0 0' }}>
+              A partir de <strong style={{ color: C.ink }}>R$ 19,99/mês</strong>
             </p>
           </div>
 
@@ -637,7 +637,7 @@ export default function Landing() {
       <section className="lp-sec">
         <div className="lp-wrap">
           <h2 className="lp-h2">Ainda trabalha <span style={{ color: C.red }}>assim?</span></h2>
-          <p className="lp-sub">Cada orçamento esquecido e cada cliente que não volta é dinheiro que fica na mesa.</p>
+          <p className="lp-sub">Cada cliente esquecido é dinheiro perdido.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 18 }}>
             <div className="lp-card" style={{ padding: 26, borderColor: 'rgba(248,113,113,.28)' }}>
               <p style={{ margin: '0 0 18px', fontWeight: 800, fontSize: 18, color: '#fecaca' }}>📒 No caderno</p>
@@ -711,19 +711,18 @@ export default function Landing() {
                   Custa menos que <span className="lp-grad">1 limpeza</span> por mês.
                 </h2>
                 <p style={{ color: '#cbd5e1', fontSize: 17, lineHeight: 1.65, margin: 0 }}>
-                  Um serviço típico registrado no ClimaPro é de <strong style={{ color: C.ink }}>R$ 400</strong>.
-                  O plano mensal custa <strong style={{ color: C.ink }}>R$ 39,90</strong>.
-                  Se o lembrete trouxer de volta <strong style={{ color: C.ink }}>um único cliente</strong> pra revisão, o app já se pagou.
+                  <strong style={{ color: C.ink }}>Um cliente</strong> que volta pela revisão já paga o app.
+                  O resto é lucro no seu bolso.
                 </p>
               </div>
-              <div style={{ flex: '0 0 auto', display: 'flex', gap: 12, alignItems: 'stretch', flexWrap: 'wrap' }}>
-                <div className="lp-card" style={{ padding: '18px 22px', textAlign: 'center', minWidth: 140 }}>
+              <div style={{ flex: isMobile ? '1 1 100%' : '0 0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="lp-card" style={{ padding: isMobile ? '16px 10px' : '18px 22px', textAlign: 'center', minWidth: 0 }}>
                   <div style={{ color: C.mut, fontSize: 13, fontWeight: 600 }}>1 serviço</div>
-                  <div style={{ fontSize: 30, fontWeight: 900, color: '#86efac', marginTop: 4 }}>R$ 400</div>
+                  <div style={{ fontSize: isMobile ? 26 : 30, fontWeight: 900, color: '#86efac', marginTop: 4, whiteSpace: 'nowrap' }}>R$ 400</div>
                 </div>
-                <div className="lp-card" style={{ padding: '18px 22px', textAlign: 'center', minWidth: 140 }}>
+                <div className="lp-card" style={{ padding: isMobile ? '16px 10px' : '18px 22px', textAlign: 'center', minWidth: 0 }}>
                   <div style={{ color: C.mut, fontSize: 13, fontWeight: 600 }}>ClimaPro / mês</div>
-                  <div className="lp-grad" style={{ fontSize: 30, fontWeight: 900, marginTop: 4 }}>R$ 39,90</div>
+                  <div className="lp-grad" style={{ fontSize: isMobile ? 26 : 30, fontWeight: 900, marginTop: 4, whiteSpace: 'nowrap' }}>R$ 39,90</div>
                 </div>
               </div>
             </div>
@@ -770,7 +769,7 @@ export default function Landing() {
       <section ref={planosRef} className="lp-sec" style={{ background: `linear-gradient(180deg, ${C.bg}, ${C.bg2} 60%, ${C.bg})` }}>
         <div className="lp-wrap" style={{ maxWidth: 940 }}>
           <h2 className="lp-h2">Escolha seu plano e <span className="lp-grad">comece hoje</span></h2>
-          <p className="lp-sub">Os dois planos têm tudo liberado. A diferença é só a forma de pagar.</p>
+          <p className="lp-sub">Tudo liberado. Sem pegadinha.</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, alignItems: 'stretch' }}>
             {/* Anual */}
@@ -779,15 +778,13 @@ export default function Landing() {
                 MELHOR PREÇO · 50% OFF
               </div>
               <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Anual</p>
-              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Pague uma vez e esqueça o ano inteiro.</p>
+              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Metade do preço. O ano inteiro resolvido.</p>
+              <span style={{ fontSize: 14, color: '#64748b', textDecoration: 'line-through' }}>R$ 39,90/mês</span>
               <div>
                 <span className="lp-grad" style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 19,99</span>
                 <span style={{ color: C.mut, fontSize: 15 }}>/mês</span>
               </div>
-              <p style={{ color: '#cbd5e1', fontSize: 14, margin: '4px 0 2px' }}>
-                Pagamento único de <strong style={{ color: C.ink }}>R$ 239,90</strong> por ano
-              </p>
-              <p style={{ color: C.mut, fontSize: 13, margin: '0 0 20px' }}>No mensal, o ano sairia R$ 478,80.</p>
+              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>R$ 239,90 por ano</p>
               <button onClick={() => navigate('/entrar?modo=cadastro&plano=annual')} className="lp-btn" style={{ width: '100%', marginBottom: 22 }}>
                 Quero o plano anual
               </button>
@@ -802,13 +799,12 @@ export default function Landing() {
             {/* Mensal */}
             <div className="lp-card" style={{ padding: 28 }}>
               <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Mensal</p>
-              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Pague mês a mês, sem compromisso.</p>
+              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Sem fidelidade.</p>
               <div>
                 <span style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 39,90</span>
                 <span style={{ color: C.mut, fontSize: 15 }}>/mês</span>
               </div>
-              <p style={{ color: '#cbd5e1', fontSize: 14, margin: '4px 0 2px' }}>Cobrado todo mês no cartão ou Pix</p>
-              <p style={{ color: C.mut, fontSize: 13, margin: '0 0 20px' }}>Cancele quando quiser, sem multa.</p>
+              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>Cancele quando quiser</p>
               <button onClick={() => navigate('/entrar?modo=cadastro&plano=professional')} className="lp-btn-ghost" style={{ width: '100%', marginBottom: 22, borderColor: 'rgba(56,189,248,.5)' }}>
                 Quero o plano mensal
               </button>
@@ -845,7 +841,7 @@ export default function Landing() {
             O calor chegou.<br /><span className="lp-grad">Vai encarar a temporada no caderno?</span>
           </h2>
           <p style={{ color: '#cbd5e1', fontSize: 18, margin: '0 0 32px' }}>
-            Cadastro em 2 minutos. Cancele quando quiser.
+            Comece hoje. Em 2 minutos você está usando.
           </p>
           {ctaPrincipal('Organizar meus serviços agora')}
         </div>
