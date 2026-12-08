@@ -772,21 +772,20 @@ export default function Landing() {
           <p className="lp-sub">Tudo liberado. Sem pegadinha.</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, alignItems: 'stretch' }}>
-            {/* Anual */}
+            {/* Mensal — destaque */}
             <div className="lp-card" style={{ padding: 28, position: 'relative', borderColor: 'rgba(34,211,238,.6)', boxShadow: '0 0 60px rgba(34,211,238,.16)' }}>
               <div style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(135deg, #67e8f9, #38bdf8)', color: '#04121f', fontWeight: 900, fontSize: 12, padding: '5px 14px', borderRadius: 100, whiteSpace: 'nowrap', letterSpacing: '.04em' }}>
-                MELHOR PREÇO · 50% OFF
+                MAIS ESCOLHIDO
               </div>
-              <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Anual</p>
-              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Metade do preço. O ano inteiro resolvido.</p>
-              <span style={{ fontSize: 14, color: '#64748b', textDecoration: 'line-through' }}>R$ 39,90/mês</span>
+              <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Mensal</p>
+              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Sem fidelidade. Comece hoje.</p>
               <div>
-                <span className="lp-grad" style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 19,99</span>
+                <span className="lp-grad" style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 39,90</span>
                 <span style={{ color: C.mut, fontSize: 15 }}>/mês</span>
               </div>
-              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>R$ 239,90 por ano</p>
-              <button onClick={() => navigate('/entrar?modo=cadastro&plano=annual')} className="lp-btn" style={{ width: '100%', marginBottom: 22 }}>
-                Quero o plano anual
+              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>Cancele quando quiser</p>
+              <button onClick={() => navigate('/entrar?modo=cadastro&plano=professional')} className="lp-btn lp-pulse" style={{ width: '100%', marginBottom: 22 }}>
+                Quero o plano mensal
               </button>
               {BENEFICIOS_PLANO.map(b => (
                 <div key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
@@ -796,17 +795,20 @@ export default function Landing() {
               ))}
             </div>
 
-            {/* Mensal */}
-            <div className="lp-card" style={{ padding: 28 }}>
-              <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Mensal</p>
-              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Sem fidelidade.</p>
+            {/* Anual — alternativa com economia */}
+            <div className="lp-card" style={{ padding: 28, position: 'relative' }}>
+              <div style={{ position: 'absolute', top: -12, right: 20, background: 'rgba(34,197,94,.15)', border: '1px solid rgba(34,197,94,.45)', color: '#86efac', fontWeight: 800, fontSize: 11.5, padding: '4px 10px', borderRadius: 100, whiteSpace: 'nowrap' }}>
+                ECONOMIZE 50%
+              </div>
+              <p style={{ fontWeight: 800, fontSize: 20, margin: '4px 0 4px' }}>Plano Anual</p>
+              <p style={{ color: C.mut, fontSize: 14, margin: '0 0 18px' }}>Metade do preço. O ano inteiro resolvido.</p>
               <div>
-                <span style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 39,90</span>
+                <span style={{ fontSize: 44, fontWeight: 900, letterSpacing: '-.02em' }}>R$ 19,99</span>
                 <span style={{ color: C.mut, fontSize: 15 }}>/mês</span>
               </div>
-              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>Cancele quando quiser</p>
-              <button onClick={() => navigate('/entrar?modo=cadastro&plano=professional')} className="lp-btn-ghost" style={{ width: '100%', marginBottom: 22, borderColor: 'rgba(56,189,248,.5)' }}>
-                Quero o plano mensal
+              <p style={{ color: C.mut, fontSize: 13, margin: '2px 0 20px' }}>R$ 239,90 por ano</p>
+              <button onClick={() => navigate('/entrar?modo=cadastro&plano=annual')} className="lp-btn-ghost" style={{ width: '100%', marginBottom: 22, borderColor: 'rgba(56,189,248,.5)' }}>
+                Quero o plano anual
               </button>
               {BENEFICIOS_PLANO.map(b => (
                 <div key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
