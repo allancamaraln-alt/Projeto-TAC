@@ -450,10 +450,6 @@ export default function Landing() {
     planosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  function scrollToGallery() {
-    galleryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   const ctaPrincipal = (texto = 'Começar agora') => (
     <button onClick={scrollToPlanos} className="lp-btn lp-pulse">
       {texto} <span aria-hidden="true">→</span>
@@ -511,7 +507,7 @@ export default function Landing() {
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               {ctaPrincipal('Quero começar agora')}
-              <button onClick={scrollToGallery} className="lp-btn-ghost">Ver o app por dentro</button>
+              <button onClick={() => navigate('/demo')} className="lp-btn-ghost">Ver o app por dentro</button>
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginTop: 22, color: '#cbd5e1', fontSize: 14, fontWeight: 500 }}>

@@ -114,7 +114,7 @@ function resizeCover(file) {
 }
 
 export default function Perfil() {
-  const { user, profile, updateProfile } = useAuth()
+  const { user, profile, updateProfile, isDemo } = useAuth()
   const navigate = useNavigate()
   const avatarInputRef = useRef()
   const coverInputRef = useRef()
@@ -345,7 +345,7 @@ export default function Perfil() {
           </form>
         </Card>
 
-        <NotificacoesCard />
+        {!isDemo && <NotificacoesCard />}
 
         {/* Minha Assinatura */}
         <Card className="p-4 space-y-2">

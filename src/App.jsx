@@ -11,6 +11,7 @@ import { getTheme, applyTheme } from './lib/theme'
 import Login from './pages/Login'
 import Paywall from './pages/Paywall'
 import Landing from './pages/Landing'
+import { DemoBanner, DemoConvite, DemoEntrar } from './components/DemoMode'
 
 // Inicializar Sentry
 Sentry.init({
@@ -95,7 +96,7 @@ function TrialBanner() {
 }
 
 function AppContent() {
-  const { user, loading, isActive, isAdmin } = useAuth()
+  const { user, loading, isActive, isAdmin, isDemo } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -124,6 +125,7 @@ function AppContent() {
     if (location.pathname === '/plano-plus') return <Navigate to="/entrar?modo=cadastro&plano=professional" replace />
     if (location.pathname === '/privacidade') return <Suspense fallback={<PageLoader />}><Privacidade /></Suspense>
     if (location.pathname === '/excluir-conta') return <Suspense fallback={<PageLoader />}><ExcluirConta /></Suspense>
+    if (location.pathname === '/demo') return <DemoEntrar />
     return <Landing />
   }
 
@@ -169,7 +171,7 @@ function AppContent() {
 
   return (
     <>
-      <TrialBanner />
+      {isDemo ? <DemoBanner /> : <TrialBanner />}
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/"                       element={<Painel />} />
@@ -199,7 +201,7 @@ function AppContent() {
         </Routes>
       </Suspense>
       <AIAssistant />
-      <InstallPrompt />
+      {isDemo ? <DemoConvite /> : <InstallPrompt />}
       <OfflineBanner />
       <BottomNav />
     </>

@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/react'
 import { supabase } from '../lib/supabase'
 import { extractPalette, applyPalette } from '../lib/palette'
 import { desativarNotificacoes } from '../lib/push'
+import { DEMO_USER_ID, DEMO_EMAIL, DEMO_PASSWORD, setDemoAtivo } from '../lib/demo'
 
 const AuthContext = createContext({})
 
@@ -60,6 +61,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
+      setDemoAtivo(session?.user?.id === DEMO_USER_ID)
       setUser(session?.user ?? null)
       if (session?.user) {
         // Identifica os erros no Sentry pelo usuário logado — sem isso não dá
@@ -72,6 +74,7 @@ export function AuthProvider({ children }) {
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setDemoAtivo(session?.user?.id === DEMO_USER_ID)
       setUser(session?.user ?? null)
       if (session?.user) {
         Sentry.setUser({ id: session.user.id, email: session.user.email })
@@ -131,6 +134,12 @@ export function AuthProvider({ children }) {
     return { error }
   }
 
+  // Entra na conta de demonstração (somente leitura) — "Ver o app por dentro".
+  async function signInDemo() {
+    const { error } = await supabase.auth.signInWithPassword({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
+    return { error }
+  }
+
   async function signOut() {
     // Desinscreve este aparelho antes de sair, senão os avisos da conta
     // continuariam chegando aqui pra quem logar depois.
@@ -182,20 +191,25 @@ export function AuthProvider({ children }) {
   // IA é recurso incluso nos planos Profissional e Anual (não é mais add-on à parte).
   const hasAiAssistant = !isLocked || profile?.plan === 'professional' || profile?.plan === 'annual'
 
+  // A conta demo fica num plano "travado" no banco só pra bloquear a IA no
+  // servidor (custo); na tela ela mostra tudo, como o plano mais completo.
+  const isDemo = user?.id === DEMO_USER_ID
+
   return (
     <AuthContext.Provider value={{
       user, profile, loading,
-      signIn, signUp, signOut, updateProfile, resetPassword, refreshProfile,
+      signIn, signUp, signOut, signInDemo, updateProfile, resetPassword, refreshProfile,
       subscriptionStatus: subscription.status,
       trialDaysLeft: subscription.trialDaysLeft,
       isActive: subscription.isActive,
       plan,
-      hasFaturamento,
-      hasSound,
-      hasAiAssistant,
-      hasHistoricoCompleto,
-      hasRelatorioAvancado,
+      hasFaturamento:       hasFaturamento || isDemo,
+      hasSound:             hasSound || isDemo,
+      hasAiAssistant:       hasAiAssistant || isDemo,
+      hasHistoricoCompleto: hasHistoricoCompleto || isDemo,
+      hasRelatorioAvancado: hasRelatorioAvancado || isDemo,
       isAdmin: !!profile?.is_admin,
+      isDemo,
     }}>
       {children}
     </AuthContext.Provider>

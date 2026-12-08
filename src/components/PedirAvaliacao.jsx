@@ -8,12 +8,12 @@ import { META_OS, avaliacaoFeita, avaliacaoAdiada, adiarAvaliacao, marcarAvaliac
 // Card do Painel que pede a avaliação. Só para quem já tem META_OS+ serviços
 // (é quando o técnico já viu valor) e ainda não avaliou.
 export default function PedirAvaliacao() {
-  const { user } = useAuth()
+  const { user, isDemo } = useAuth()
   const navigate = useNavigate()
   const [mostrar, setMostrar] = useState(false)
 
   useEffect(() => {
-    if (!user?.id || avaliacaoFeita(user.id) || avaliacaoAdiada(user.id)) return
+    if (!user?.id || isDemo || avaliacaoFeita(user.id) || avaliacaoAdiada(user.id)) return
     let ativo = true
     Promise.all([
       supabase.from('ordens_servico').select('id', { count: 'exact', head: true }),
@@ -24,7 +24,7 @@ export default function PedirAvaliacao() {
       setMostrar((count ?? 0) >= META_OS)
     })
     return () => { ativo = false }
-  }, [user?.id])
+  }, [user?.id, isDemo])
 
   if (!mostrar) return null
 
