@@ -221,10 +221,9 @@ const BENEFICIOS_PLANO = [
   'Suporte pelo WhatsApp',
 ]
 
-// Depoimentos: SÓ de clientes reais, com autorização (nome, cidade e, se possível, print
-// ou vídeo verdadeiro). Enquanto a lista estiver vazia, a seção não aparece na landing.
-// Formato: { name, role, city, color, photo, messages: [{ from: 'customer'|'support', text, time }] }
-const TESTIMONIALS = []
+// Depoimentos vêm do banco (tabela depoimentos, aprovados em /admin/depoimentos).
+// A seção só aparece com pelo menos MIN_DEPOIMENTOS publicados.
+const MIN_DEPOIMENTOS = 3
 
 const FAQS = [
   { q: 'Preciso entender de tecnologia?', a: 'Não. Se você usa WhatsApp, consegue usar o ClimaPro. E se travar em alguma coisa, o suporte te ajuda pelo WhatsApp.' },
@@ -386,101 +385,22 @@ function AnimatedCanvas() {
   )
 }
 
-const WA_BG = "url(\"data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8bfb5' fill-opacity='0.15'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40zm0-40h2l-2 2V0zm0 4l4-4h2l-6 6V4zm0 4l8-8h2L40 10V8zm0 4L52 0h2L40 14v-2zm0 4L56 0h2L40 18v-2zm0 4L60 0h2L40 22v-2zm0 4L64 0h2L40 26v-2zm0 4L68 0h2L40 30v-2zm0 4L72 0h2L40 34v-2zm0 4L76 0h2L40 38v-2zm0 4L80 0v2L42 40h-2zm4 0L80 4v2L46 40h-2zm4 0L80 8v2L50 40h-2zm4 0l28-28v2L54 40h-2zm4 0l24-24v2L58 40h-2zm4 0l20-20v2L62 40h-2zm4 0l16-16v2L66 40h-2zm4 0l12-12v2L70 40h-2zm4 0l8-8v2l-6 6h-2zm4 0l4-4v2l-2 2h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")"
-
-const DOUBLE_CHECK = (
-  <svg width="14" height="10" viewBox="0 0 16 11" fill="none" style={{ flexShrink: 0 }}>
-    <path d="M1 5.5L5 9.5L11 1.5" stroke="#53BDEB" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M5 5.5L9 9.5L15 1.5" stroke="#53BDEB" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-)
-
-function TestimonialCard({ t }) {
+// Card de depoimento real (vem de depoimentos_publicos(): aprovado + autorizado).
+function DepoimentoCard({ d }) {
   return (
-    <div style={{ borderRadius: 10, overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.13)', background: 'white', border: '1px solid #d1d5db', height: '100%', display: 'flex', flexDirection: 'column' }}>
-
-      {/* Header WhatsApp */}
-      <div style={{ background: 'linear-gradient(to right, #128C7E, #075E54)', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ position: 'relative', flexShrink: 0 }}>
-          <div style={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.25)' }}>
-            <img
-              src={t.photo}
-              alt=""
-              style={{ width: '130%', height: '130%', marginLeft: '-15%', marginTop: '-15%', objectFit: 'cover', filter: 'blur(4px)' }}
-            />
-          </div>
-          <span style={{ position: 'absolute', bottom: 1, right: 1, width: 9, height: 9, borderRadius: '50%', background: '#25D366', border: '2px solid #075E54' }} />
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ color: 'white', fontWeight: 700, fontSize: 14 }}>{t.name.split(' ')[0]} ClimaPro</div>
-          <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }}>online</div>
-        </div>
-        <div style={{ display: 'flex', gap: 18 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="rgba(255,255,255,0.75)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-        </div>
+    <div className="lp-card" style={{ padding: 22, height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ color: '#fbbf24', fontSize: 17, letterSpacing: 2 }} aria-label={`${d.nota} de 5 estrelas`}>
+        {'★'.repeat(d.nota)}<span style={{ color: '#334155' }}>{'★'.repeat(5 - d.nota)}</span>
       </div>
-
-      {/* Área do chat */}
-      <div style={{ background: '#ece5dd', backgroundImage: WA_BG, padding: '12px 10px', flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
-
-        {/* HOJE */}
-        <div style={{ textAlign: 'center', marginBottom: 4 }}>
-          <span style={{ background: 'rgba(255,255,255,0.82)', borderRadius: 6, padding: '3px 10px', fontSize: 10.5, color: '#6b7280', fontWeight: 500 }}>HOJE</span>
+      <p style={{ color: C.ink, fontSize: 15.5, lineHeight: 1.6, margin: '12px 0 16px', flex: 1 }}>“{d.texto}”</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ width: 38, height: 38, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 900, color: '#04121f', background: 'linear-gradient(135deg, #67e8f9, #38bdf8)', flexShrink: 0 }}>
+          {(d.nome || 'T').charAt(0).toUpperCase()}
         </div>
-
-        {/* Aviso de criptografia */}
-        <div style={{ background: '#fef9e3', border: '1px solid #f5e179', borderRadius: 8, padding: '7px 12px', textAlign: 'center', fontSize: 10.5, color: '#7c6a00', lineHeight: 1.5, marginBottom: 4 }}>
-          🔒 As mensagens e chamadas desta conversa estão agora seguras com criptografia de ponta-a-ponta.
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 800, fontSize: 14.5 }}>{d.nome || 'Técnico ClimaPro'}</div>
+          <div style={{ color: C.mut, fontSize: 13 }}>{d.cidade ? `Técnico · ${d.cidade}` : 'Técnico de ar-condicionado'}</div>
         </div>
-
-        {/* Mensagens */}
-        {t.messages.map((msg, i) => {
-          const isCustomer = msg.from === 'customer'
-          return (
-            <div key={i} style={{ display: 'flex', justifyContent: isCustomer ? 'flex-start' : 'flex-end' }}>
-              <div style={{
-                background: isCustomer ? 'white' : '#dcf8c6',
-                borderRadius: isCustomer ? '0 10px 10px 10px' : '10px 0 10px 10px',
-                padding: '7px 9px 5px',
-                maxWidth: '82%',
-                position: 'relative',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
-              }}>
-                {isCustomer && (
-                  <div style={{ position: 'absolute', top: 0, left: -7, width: 0, height: 0, borderTop: '7px solid white', borderLeft: '7px solid transparent' }} />
-                )}
-                {!isCustomer && (
-                  <div style={{ position: 'absolute', top: 0, right: -7, width: 0, height: 0, borderTop: '7px solid #dcf8c6', borderRight: '7px solid transparent' }} />
-                )}
-                <p style={{ margin: 0, fontSize: 12.5, color: '#111827', lineHeight: 1.5 }}>{msg.text}</p>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 3, marginTop: 2 }}>
-                  <span style={{ fontSize: 10, color: '#9ca3af' }}>{msg.time}</span>
-                  {!isCustomer && DOUBLE_CHECK}
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Barra de digitação */}
-      <div style={{ background: '#f0f0f0', padding: '8px 10px', display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid #d1d5db' }}>
-        <span style={{ fontSize: 20, color: '#9ca3af' }}>😊</span>
-        <div style={{ flex: 1, background: 'white', borderRadius: 20, padding: '7px 14px', fontSize: 13, color: '#9ca3af' }}>Digite aqui...</div>
-        <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#128C7E', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/><line x1="12" y1="19" x2="12" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/><line x1="8" y1="23" x2="16" y2="23" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>
-        </div>
-      </div>
-
-      {/* Rodapé com cargo e estrelas */}
-      <div style={{ background: 'white', padding: '10px 14px 12px', borderTop: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 12.5, color: '#0f172a' }}>{t.role}</div>
-          <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 1 }}>{t.city}</div>
-        </div>
-        <div style={{ color: '#fbbf24', fontSize: 14, letterSpacing: 1 }}>★★★★★</div>
       </div>
     </div>
   )
@@ -491,8 +411,7 @@ export default function Landing() {
   const planosRef = useRef(null)
   const galleryRef = useRef(null)
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768)
-  const [activeSlide, setActiveSlide] = useState(0)
-  const sliderRef = useRef(null)
+  const [depoimentos, setDepoimentos] = useState([])
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768)
@@ -500,17 +419,9 @@ export default function Landing() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  function handleSliderScroll() {
-    const el = sliderRef.current
-    if (!el) return
-    setActiveSlide(Math.round(el.scrollLeft / el.clientWidth))
-  }
-
-  function goToSlide(i) {
-    const el = sliderRef.current
-    if (!el) return
-    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' })
-  }
+  useEffect(() => {
+    supabase.rpc('depoimentos_publicos').then(({ data }) => setDepoimentos(data ?? []), () => {})
+  }, [])
 
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get('ref')
@@ -730,35 +641,26 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Testimonials (só aparece com depoimentos reais) */}
-      {TESTIMONIALS.length > 0 && (
+      {/* Depoimentos reais (só aparece com MIN_DEPOIMENTOS+ aprovados) */}
+      {depoimentos.length >= MIN_DEPOIMENTOS && (
         <section className="lp-sec">
           <div className="lp-wrap">
-            <h2 className="lp-h2">O que os técnicos <span className="lp-grad">dizem</span></h2>
-            <p className="lp-sub">Mensagens reais de quem já usa no dia a dia.</p>
+            <h2 className="lp-h2">Quem usa, <span className="lp-grad">recomenda</span></h2>
+            <p className="lp-sub">Avaliações de técnicos que usam o ClimaPro no dia a dia.</p>
             {isMobile ? (
-              <div>
-                <div
-                  ref={sliderRef}
-                  onScroll={handleSliderScroll}
-                  className="lp-scroll-x"
-                  style={{ margin: '0 -22px' }}
-                >
-                  {TESTIMONIALS.map(t => (
-                    <div key={t.name} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', padding: '0 22px' }}>
-                      <TestimonialCard t={t} />
+              <>
+                <div className="lp-scroll-x" style={{ margin: '0 -22px', padding: '0 22px', gap: 14 }}>
+                  {depoimentos.map((d, i) => (
+                    <div key={i} style={{ flex: '0 0 84%', scrollSnapAlign: 'center' }}>
+                      <DepoimentoCard d={d} />
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 20 }}>
-                  {TESTIMONIALS.map((_, i) => (
-                    <div key={i} onClick={() => goToSlide(i)} style={{ width: i === activeSlide ? 20 : 6, height: 6, borderRadius: 3, background: i === activeSlide ? C.cyan : '#334155', transition: 'width 0.3s ease', cursor: 'pointer' }} />
-                  ))}
-                </div>
-              </div>
+                <p style={{ textAlign: 'center', color: C.mut, fontSize: 13, marginTop: 16 }}>👉 Arraste para ver mais</p>
+              </>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
-                {TESTIMONIALS.map(t => <TestimonialCard key={t.name} t={t} />)}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 18 }}>
+                {depoimentos.map((d, i) => <DepoimentoCard key={i} d={d} />)}
               </div>
             )}
           </div>

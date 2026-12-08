@@ -93,6 +93,15 @@ export default function Mais() {
             action={<IconChevronRight className="w-4 h-4 text-gray-300" />}
           />
           <ListRow
+            icon={<span className="text-[17px] leading-none">⭐</span>}
+            tileClassName="bg-amber-50"
+            title="Avaliar o ClimaPro"
+            subtitle="Dê sua nota e deixe seu depoimento"
+            onClick={() => navigate('/avaliar')}
+            action={<IconChevronRight className="w-4 h-4 text-gray-300" />}
+            divider
+          />
+          <ListRow
             icon={<IconShield className="w-[18px] h-[18px]" />}
             tileClassName="bg-gray-100 text-gray-500"
             title="Política de Privacidade"

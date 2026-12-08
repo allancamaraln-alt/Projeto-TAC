@@ -30,3 +30,32 @@ export function primeirosPassosDispensado(userId) {
   if (!userId) return false
   try { return localStorage.getItem(chave(userId, 'dispensado')) === '1' } catch { return false }
 }
+
+// --- Pedido de avaliação (depoimentos) ---
+// Aparece no Painel para quem já tem 3+ OS (já "pegou" o app). "Agora não"
+// esconde por 7 dias; depois de avaliar, some de vez.
+
+const SETE_DIAS = 7 * 24 * 60 * 60 * 1000
+
+export function marcarAvaliacaoFeita(userId) {
+  if (!userId) return
+  try { localStorage.setItem(chave(userId, 'avaliou'), '1') } catch { /* sem storage */ }
+}
+
+export function avaliacaoFeita(userId) {
+  if (!userId) return false
+  try { return localStorage.getItem(chave(userId, 'avaliou')) === '1' } catch { return false }
+}
+
+export function adiarAvaliacao(userId) {
+  if (!userId) return
+  try { localStorage.setItem(chave(userId, 'avaliar-depois'), String(Date.now())) } catch { /* sem storage */ }
+}
+
+export function avaliacaoAdiada(userId) {
+  if (!userId) return false
+  try {
+    const t = Number(localStorage.getItem(chave(userId, 'avaliar-depois')) || 0)
+    return Date.now() - t < SETE_DIAS
+  } catch { return false }
+}

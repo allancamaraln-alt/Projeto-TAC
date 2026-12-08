@@ -43,6 +43,8 @@ const ExcluirConta = lazy(() => import('./pages/ExcluirConta'))
 const Afiliados    = lazy(() => import('./pages/Afiliados'))
 const AdminTrackingDebug = lazy(() => import('./pages/AdminTrackingDebug'))
 const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'))
+const AdminDepoimentos = lazy(() => import('./pages/AdminDepoimentos'))
+const Avaliar = lazy(() => import('./pages/Avaliar'))
 const AdminPurchaseDetail = lazy(() => import('./pages/AdminPurchaseDetail'))
 const PmocList             = lazy(() => import('./pages/PmocList'))
 const PmocNovo             = lazy(() => import('./pages/PmocNovo'))
@@ -136,6 +138,15 @@ function AppContent() {
     )
   }
 
+  if (location.pathname === '/admin/depoimentos') {
+    if (!isAdmin) return <Navigate to="/" />
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <AdminDepoimentos />
+      </Suspense>
+    )
+  }
+
   if (location.pathname === '/admin/analytics') {
     if (!isAdmin) return <Navigate to="/" />
     return (
@@ -178,6 +189,7 @@ function AppContent() {
           <Route path="/mais"                   element={<Mais />} />
           <Route path="/privacidade"            element={<Privacidade />} />
           <Route path="/afiliados"              element={<Afiliados />} />
+          <Route path="/avaliar"                element={<Avaliar />} />
           <Route path="/pmoc"                    element={<PmocList />} />
           <Route path="/pmoc/novo"               element={<PmocNovo />} />
           <Route path="/pmoc/:id"                element={<PmocDetalhe />} />

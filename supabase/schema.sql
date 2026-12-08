@@ -1561,3 +1561,57 @@ alter table public.notificacoes_enviadas enable row level security;
 --   )
 --   $$
 -- );
+
+-- ============================================
+-- DEPOIMENTOS (avaliações reais dos técnicos)
+-- O técnico avalia pelo app (/avaliar); o admin aprova em /admin/depoimentos;
+-- a landing mostra só os aprovados E autorizados, via depoimentos_publicos().
+-- Editar a própria avaliação volta ela para "não aprovada" (nova revisão).
+-- ============================================
+create table if not exists public.depoimentos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references public.profiles(id) on delete cascade,
+  nota smallint not null check (nota between 1 and 5),
+  texto text not null default '' check (char_length(texto) <= 600),
+  nome_exibicao text not null default '' check (char_length(nome_exibicao) <= 60),
+  cidade text not null default '' check (char_length(cidade) <= 60),
+  autoriza_publicar boolean not null default false,
+  aprovado boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.depoimentos enable row level security;
+
+create or replace function public.eh_admin()
+returns boolean language sql stable security definer set search_path = public
+as $$ select coalesce((select is_admin from public.profiles where id = auth.uid()), false) $$;
+
+drop policy if exists "Técnico vê o próprio depoimento" on public.depoimentos;
+create policy "Técnico vê o próprio depoimento" on public.depoimentos
+  for select using (user_id = auth.uid() or public.eh_admin());
+
+drop policy if exists "Técnico cria o próprio depoimento" on public.depoimentos;
+create policy "Técnico cria o próprio depoimento" on public.depoimentos
+  for insert with check (user_id = auth.uid() and aprovado = false);
+
+drop policy if exists "Técnico edita o próprio depoimento" on public.depoimentos;
+create policy "Técnico edita o próprio depoimento" on public.depoimentos
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid() and aprovado = false);
+
+drop policy if exists "Admin modera depoimentos" on public.depoimentos;
+create policy "Admin modera depoimentos" on public.depoimentos
+  for update using (public.eh_admin()) with check (public.eh_admin());
+
+-- Leitura pública (landing, sem login): só o necessário, só aprovados e autorizados.
+create or replace function public.depoimentos_publicos()
+returns table (nome text, cidade text, nota smallint, texto text, criado_em timestamptz)
+language sql stable security definer set search_path = public
+as $$
+  select d.nome_exibicao, d.cidade, d.nota, d.texto, d.created_at
+  from public.depoimentos d
+  where d.aprovado and d.autoriza_publicar and char_length(trim(d.texto)) > 0
+  order by d.nota desc, d.created_at desc
+  limit 30
+$$;
+revoke execute on function public.depoimentos_publicos() from public;
+grant execute on function public.depoimentos_publicos() to anon, authenticated;
