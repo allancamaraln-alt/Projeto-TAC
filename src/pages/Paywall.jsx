@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
-import SocialProofToast from '../components/SocialProofToast'
 import { getTracking } from '../lib/tracking'
 
 const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY
@@ -414,8 +413,6 @@ export default function Paywall() {
 
   return (
     <>
-      <SocialProofToast />
-
       {pixData && (
         <PixModal
           pixData={pixData}

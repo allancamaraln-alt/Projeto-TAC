@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import ConfirmModal from '../components/ConfirmModal'
@@ -29,6 +29,10 @@ const ORIGENS = ['Indicação', 'Internet / Google', 'Redes sociais', 'Panfleto'
 export default function ClienteForm() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const [searchParams] = useSearchParams()
+  // Veio do "+ Novo cliente" da Nova OS: depois de salvar, volta pra OS já
+  // com o cliente selecionado.
+  const voltarParaOS = searchParams.get('voltar') === 'os'
   const { user } = useAuth()
   const isEdit = Boolean(id && id !== 'novo')
 
@@ -112,7 +116,14 @@ export default function ClienteForm() {
     if (isEdit) {
       ({ error } = await supabase.from('clientes').update(payload).eq('id', id))
     } else {
-      ({ error } = await supabase.from('clientes').insert({ ...payload, tecnico_id: user.id }))
+      const res = await supabase.from('clientes').insert({ ...payload, tecnico_id: user.id }).select('id').single()
+      error = res.error
+      const novo = res.data
+      if (!error && voltarParaOS && novo?.id) {
+        toast('Cliente cadastrado!')
+        navigate(`/ordens/nova?cliente=${novo.id}`, { replace: true })
+        return
+      }
     }
 
     if (error) { setErro('Erro ao salvar. Tente novamente.'); setSaving(false); return }

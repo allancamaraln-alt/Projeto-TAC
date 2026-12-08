@@ -1,34 +1,35 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import SocialProofToast from '../components/SocialProofToast'
 import WhatsAppFloatButton from '../components/WhatsAppFloatButton'
 import { captureTracking, getSessionKey } from '../lib/tracking'
 import { supabase } from '../lib/supabase'
 
+// Números REAIS do banco (levantados em 08/12/2026, arredondados para baixo).
+// Atualize de tempos em tempos — nunca coloque número que o banco não comprova.
 const STATS = [
   {
     icon: '📋',
-    target: 12000,
+    target: 600,
     format: (n) => '+' + Math.round(n).toLocaleString('pt-BR'),
     label: 'ordens de serviço\ncriadas',
   },
   {
-    icon: '🔧',
-    target: 850,
+    icon: '👥',
+    target: 550,
     format: (n) => '+' + Math.round(n).toLocaleString('pt-BR'),
-    label: 'técnicos\norganizados',
+    label: 'clientes\ncadastrados',
   },
   {
     icon: '💰',
-    target: 4.8,
-    format: (n) => 'R$ ' + n.toFixed(1).replace('.', ',') + ' mi',
-    label: 'em serviços\nacompanhados',
+    target: 390,
+    format: (n) => 'R$ ' + Math.round(n) + ' mil',
+    label: 'em serviços\nregistrados',
   },
   {
     icon: '📍',
-    target: 26,
+    target: 13,
     format: (n) => Math.round(n) + ' estados',
-    label: 'atendidos\nno Brasil',
+    label: 'com clientes\natendidos',
   },
 ]
 
@@ -134,92 +135,10 @@ const FEATURES = [
   { icon: '🌐', title: 'Acesso offline', desc: 'Sem sinal no local? O app abre e você consulta seus dados mesmo sem internet.' },
 ]
 
-const TESTIMONIALS = [
-  {
-    name: 'Bruno M.',
-    role: 'Técnico de refrigeração',
-    city: 'Brasília, DF',
-    color: '#9333ea',
-    photo: 'https://randomuser.me/api/portraits/men/32.jpg',
-    messages: [
-      { from: 'customer', text: 'Bom dia', time: '10:32' },
-      { from: 'support',  text: 'Olá, bom dia! Tudo bem? Em que podemos ajudar?', time: '10:33' },
-      { from: 'customer', text: 'Passando so pra falar que o ClimaPro tem feito eu faturar muito mais. antes eu perdia bastante servico de preventiva pq esquecia de ligar pro cliente na epoca certa. Agora o app manda o aviso e o proprio cliente entra em contato. ja valeu o plano so com isso', time: '10:36' },
-      { from: 'support',  text: 'Que ótimo saber disso, Bruno! 😊 Ficamos muito felizes em fazer parte do seu crescimento. Qualquer coisa, estamos por aqui!', time: '10:38' },
-      { from: 'customer', text: 'vlw demais', time: '10:39' },
-    ],
-  },
-  {
-    name: 'Diego C.',
-    role: 'Técnico de ar-condicionado',
-    city: 'Natal, RN',
-    color: '#0284c7',
-    photo: 'https://randomuser.me/api/portraits/men/45.jpg',
-    messages: [
-      { from: 'customer', text: 'Fala, tudo certo', time: '14:58' },
-      { from: 'support',  text: 'Fala Diego! Tudo certo sim 😊 Como podemos ajudar?', time: '14:59' },
-      { from: 'customer', text: 'Queria deixar meu feedback sobre o ClimaPro. o app ajuda demais na organizacao dos servicos, consigo acompanhar tudo na palma da mao e ainda passo muito mais profissionalismo pro cliente. parabens pelo trabalho', time: '15:03' },
-      { from: 'support',  text: 'Fala Diego! Que mensagem top, muito obrigado! É exatamente isso que buscamos. Tamo junto!', time: '15:06' },
-      { from: 'customer', text: 'tmj 👊', time: '15:07' },
-    ],
-  },
-  {
-    name: 'Rogério L.',
-    role: 'Instalador autônomo',
-    city: 'Belo Horizonte, MG',
-    color: '#16a34a',
-    photo: 'https://randomuser.me/api/portraits/men/17.jpg',
-    messages: [
-      { from: 'customer', text: 'Boa tarde', time: '09:38' },
-      { from: 'support',  text: 'Boa tarde! Como podemos ajudar?', time: '09:39' },
-      { from: 'customer', text: 'Mandei o PDF pelo zap e o cliente perguntou se era de alguma empresa grande kkkk. trabalho sozinho ha 6 anos 😅', time: '09:41' },
-      { from: 'support',  text: 'Haha que demais, Rogério! Essa é exatamente a ideia — dar profissionalismo pra quem trabalha por conta. Fico feliz que tá funcionando! 💪', time: '09:43' },
-      { from: 'customer', text: '👏👏', time: '09:44' },
-    ],
-  },
-  {
-    name: 'Fábio T.',
-    role: 'Técnico de ar-condicionado',
-    city: 'Recife, PE',
-    color: '#7c3aed',
-    photo: 'https://randomuser.me/api/portraits/men/52.jpg',
-    messages: [
-      { from: 'customer', text: 'Eai bom dia', time: '11:05' },
-      { from: 'support',  text: 'Oi Fábio! Tudo bem? Como podemos ajudar?', time: '11:06' },
-      { from: 'customer', text: 'Voltou um cliente que eu nem lembrava mais por causa do lembrete de revisao. a OS desse cliente sozinha ja pagou o app do mes', time: '11:07' },
-      { from: 'support',  text: 'Que história incrível, Fábio! 🎉 É exatamente pra isso que os lembretes existem — trazer o cliente de volta na hora certa. Muito bom!', time: '11:09' },
-      { from: 'customer', text: 'Ta ajudando dmais', time: '11:10' },
-    ],
-  },
-  {
-    name: 'Carlos M.',
-    role: 'Técnico de refrigeração',
-    city: 'São Paulo, SP',
-    color: '#0891b2',
-    photo: 'https://randomuser.me/api/portraits/men/68.jpg',
-    messages: [
-      { from: 'customer', text: 'Bom dia', time: '14:20' },
-      { from: 'support',  text: 'Bom dia, Carlos! Como podemos ajudar?', time: '14:21' },
-      { from: 'customer', text: 'Eu anotava tudo no caderno e foto no celular misturada com foto pessoal. hoje ta tudo organizado por cliente', time: '14:23' },
-      { from: 'support',  text: 'Que ótimo ouvir isso, Carlos! Organizar o dia a dia é o primeiro passo pra crescer 😊 Qualquer dúvida, estamos aqui!', time: '14:25' },
-      { from: 'customer', text: '👍', time: '14:25' },
-    ],
-  },
-  {
-    name: 'Marcos A.',
-    role: 'Instalador',
-    city: 'Fortaleza, CE',
-    color: '#d97706',
-    photo: 'https://randomuser.me/api/portraits/men/74.jpg',
-    messages: [
-      { from: 'customer', text: 'Boa tarde', time: '13:28' },
-      { from: 'support',  text: 'Boa tarde! Em que posso ajudar?', time: '13:29' },
-      { from: 'customer', text: 'Fui direto no anual. faco umas 8 OS por semana, o app se pagou na primeira semana', time: '13:30' },
-      { from: 'support',  text: 'Marcos, que demais! 🚀 Pra quem tem alto volume de OS o anual é o melhor custo-benefício mesmo. Obrigado pela confiança!', time: '13:32' },
-      { from: 'customer', text: 'Continuem assim 💪', time: '13:33' },
-    ],
-  },
-]
+// Depoimentos: SÓ de clientes reais, com autorização (nome, cidade e, se possível, print
+// ou vídeo verdadeiro). Enquanto a lista estiver vazia, a seção não aparece na landing.
+// Formato: { name, role, city, color, photo, messages: [{ from: 'customer'|'support', text, time }] }
+const TESTIMONIALS = []
 
 const FAQS = [
   { q: 'Funciona no iPhone e no Android?', a: 'Sim. O ClimaPro é um app web que funciona em qualquer celular com navegador — sem precisar instalar nada. Também está disponível na Google Play Store para Android.' },
@@ -587,8 +506,6 @@ export default function Landing() {
   return (
     <div style={{ position: 'fixed', inset: 0, overflowY: 'auto', background: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
 
-      <SocialProofToast />
-
       <WhatsAppFloatButton message="Olá! Vim pelo site do ClimaPro e preciso de ajuda." />
 
       {/* Header */}
@@ -678,48 +595,50 @@ export default function Landing() {
 
       <ScreenshotsGallery />
 
-      {/* Testimonials */}
-      <section style={{ background: '#f0fdf4', borderTop: '1px solid #e2e8f0', padding: '72px 24px' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <h2 style={{ textAlign: 'center', fontSize: 28, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>
-            O que os técnicos dizem
-          </h2>
-          <p style={{ textAlign: 'center', color: '#64748b', fontSize: 16, marginBottom: 12 }}>
-            Avaliações reais de quem já usa no dia a dia
-          </p>
-          {isMobile && (
-            <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginBottom: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-              <span style={{ display: 'inline-block', animation: 'swipeHint 1.4s ease-in-out infinite' }}>👆</span>
-              Deslize para ver mais depoimentos
+      {/* Testimonials (só aparece com depoimentos reais) */}
+      {TESTIMONIALS.length > 0 && (
+        <section style={{ background: '#f0fdf4', borderTop: '1px solid #e2e8f0', padding: '72px 24px' }}>
+          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+            <h2 style={{ textAlign: 'center', fontSize: 28, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>
+              O que os técnicos dizem
+            </h2>
+            <p style={{ textAlign: 'center', color: '#64748b', fontSize: 16, marginBottom: 12 }}>
+              Avaliações reais de quem já usa no dia a dia
             </p>
-          )}
-          {!isMobile && <div style={{ marginBottom: 36 }} />}
-          {isMobile ? (
-            <div>
-              <div
-                ref={sliderRef}
-                onScroll={handleSliderScroll}
-                style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', margin: '0 -24px' }}
-              >
-                {TESTIMONIALS.map(t => (
-                  <div key={t.name} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', padding: '0 24px', boxSizing: 'border-box' }}>
-                    <TestimonialCard t={t} />
-                  </div>
-                ))}
+            {isMobile && (
+              <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginBottom: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <span style={{ display: 'inline-block', animation: 'swipeHint 1.4s ease-in-out infinite' }}>👆</span>
+                Deslize para ver mais depoimentos
+              </p>
+            )}
+            {!isMobile && <div style={{ marginBottom: 36 }} />}
+            {isMobile ? (
+              <div>
+                <div
+                  ref={sliderRef}
+                  onScroll={handleSliderScroll}
+                  style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', margin: '0 -24px' }}
+                >
+                  {TESTIMONIALS.map(t => (
+                    <div key={t.name} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', padding: '0 24px', boxSizing: 'border-box' }}>
+                      <TestimonialCard t={t} />
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 20 }}>
+                  {TESTIMONIALS.map((_, i) => (
+                    <div key={i} onClick={() => goToSlide(i)} style={{ width: i === activeSlide ? 20 : 6, height: 6, borderRadius: 3, background: i === activeSlide ? ACCENT : '#cbd5e1', transition: 'width 0.3s ease', cursor: 'pointer' }} />
+                  ))}
+                </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 20 }}>
-                {TESTIMONIALS.map((_, i) => (
-                  <div key={i} onClick={() => goToSlide(i)} style={{ width: i === activeSlide ? 20 : 6, height: 6, borderRadius: 3, background: i === activeSlide ? ACCENT : '#cbd5e1', transition: 'width 0.3s ease', cursor: 'pointer' }} />
-                ))}
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
+                {TESTIMONIALS.map(t => <TestimonialCard key={t.name} t={t} />)}
               </div>
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
-              {TESTIMONIALS.map(t => <TestimonialCard key={t.name} t={t} />)}
-            </div>
-          )}
-        </div>
-      </section>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
       <section style={{ padding: '72px 24px', maxWidth: 700, margin: '0 auto' }}>

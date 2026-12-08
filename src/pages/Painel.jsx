@@ -10,6 +10,7 @@ import {
   dataFaturamentoOS, filtroConcluidasDesde,
 } from '../lib/financialPeriod'
 import { Card, CardTitle, IconTile } from '../components/ui/kit'
+import PrimeirosPassos from '../components/PrimeirosPassos'
 
 function diasParaData(dataIso) {
   const hoje = new Date()
@@ -197,6 +198,8 @@ export default function Painel() {
       </div>
 
       <div className="px-4 -mt-6 animate-fade-up space-y-5">
+        <PrimeirosPassos />
+
         {/* Financeiro do mês */}
         {hasFaturamento && !loading && (
           <div className="relative w-full overflow-hidden rounded-[22px] border border-gray-100 bg-white p-3.5 shadow-md">

@@ -12,6 +12,7 @@ import { useToast } from '../hooks/useToast'
 import { Capacitor } from '@capacitor/core'
 import MapaEndereco from '../components/MapaEndereco'
 import { todayISODate } from '../lib/financialPeriod'
+import { marcarPdfEnviado } from '../lib/onboarding'
 
 const PROXIMOS_STATUS = {
   orcamento:    { label: '✅ Marcar como Aprovado', next: 'aprovado' },
@@ -419,6 +420,7 @@ export default function OrdemDetalhe() {
       const base64 = doc.output('datauristring').split(',')[1]
       const { uri } = await Filesystem.writeFile({ path: nomeArquivo, data: base64, directory: Directory.Cache })
       await Share.share({ title: nomeArquivo.replace('.pdf', ''), url: uri, dialogTitle: 'Enviar' })
+      marcarPdfEnviado(user?.id)
       return
     }
 
@@ -428,6 +430,7 @@ export default function OrdemDetalhe() {
       const file = new File([blob], nomeArquivo, { type: 'application/pdf' })
       try {
         await navigator.share({ files: [file], title: nomeArquivo.replace('.pdf', '') })
+        marcarPdfEnviado(user?.id)
         return
       } catch (err) {
         if (err.name === 'AbortError') return
@@ -439,6 +442,7 @@ export default function OrdemDetalhe() {
     const ddi = telefone.startsWith('55') ? telefone : `55${telefone}`
     doc.save(nomeArquivo)
     window.open(`https://wa.me/${ddi}?text=${mensagem}`, '_blank')
+    marcarPdfEnviado(user?.id)
   }
 
   async function enviarWhatsApp() {

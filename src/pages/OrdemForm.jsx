@@ -35,6 +35,30 @@ export default function OrdemForm() {
   const [itens, setItens] = useState([{ descricao: '', quantidade: 1, valor: '' }])
   const [saving, setSaving] = useState(false)
   const [erro, setErro] = useState('')
+  // Cadastro rápido de cliente sem sair da OS (o técnico novo não tem nenhum
+  // cliente ainda — mandar ele pra outra tela no meio da 1ª OS faz desistir).
+  const [novoClienteTel, setNovoClienteTel] = useState('')
+  const [criandoCliente, setCriandoCliente] = useState(false)
+
+  async function cadastrarClienteRapido() {
+    const nome = buscaCliente.trim()
+    if (!nome) return
+    if (!novoClienteTel.trim()) { setErro('Informe o telefone (WhatsApp) do cliente.'); return }
+    setErro('')
+    setCriandoCliente(true)
+    const { data, error } = await supabase.from('clientes')
+      .insert({ tecnico_id: user.id, nome, telefone: novoClienteTel.trim(), endereco: '' })
+      .select('*')
+      .single()
+    setCriandoCliente(false)
+    if (error || !data) { setErro('Não foi possível cadastrar o cliente. Tente novamente.'); return }
+    setClientes(prev => [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome)))
+    setClienteSelecionado(data)
+    setBuscaCliente(data.nome)
+    setNovoClienteTel('')
+    setShowDropdown(false)
+    toast('Cliente cadastrado!')
+  }
 
   const set = (campo) => (e) => setForm(f => ({ ...f, [campo]: e.target.value }))
 
@@ -74,7 +98,7 @@ export default function OrdemForm() {
     const itensParaSalvar = usaItens
       ? itens.filter(it => it.descricao.trim() !== '' || it.valor !== '').map(it => ({ ...it, quantidade: qtdItem(it) }))
       : null
-    const { error } = await supabase.from('ordens_servico').insert({
+    const { data: criada, error } = await supabase.from('ordens_servico').insert({
       tecnico_id: user.id,
       cliente_id: clienteSelecionado.id,
       tipo_servico: form.tipo_servico,
@@ -86,11 +110,18 @@ export default function OrdemForm() {
       hora_agendamento: form.hora_agendamento || null,
       observacoes: form.observacoes,
       status: form.status,
-    })
+    }).select('id').single()
 
     if (error) { setErro('Erro ao salvar. Tente novamente.'); setSaving(false); return }
-    toast('OS criada com sucesso!')
-    navigate('/ordens')
+    // Vai direto pra OS criada: o próximo passo natural (e o momento "uau" do
+    // app) é mandar o orçamento em PDF pro cliente no WhatsApp.
+    if (criada?.id) {
+      toast('OS criada! Agora envie o orçamento pro cliente 👇')
+      navigate(`/ordens/${criada.id}`, { replace: true })
+    } else {
+      toast('OS criada com sucesso!')
+      navigate('/ordens')
+    }
   }
 
   return (
@@ -113,7 +144,7 @@ export default function OrdemForm() {
             <label className="text-sm font-medium text-gray-700">Cliente *</label>
             <button
               type="button"
-              onClick={() => navigate('/clientes/novo')}
+              onClick={() => navigate('/clientes/novo?voltar=os')}
               className="text-xs ac-text font-medium"
             >
               + Novo cliente
@@ -123,7 +154,7 @@ export default function OrdemForm() {
             <input
               type="text"
               className="input-field"
-              placeholder="Buscar cliente..."
+              placeholder={clientes.length === 0 ? 'Digite o nome do cliente' : 'Buscar ou cadastrar cliente...'}
               value={buscaCliente}
               onChange={e => { setBuscaCliente(e.target.value); setShowDropdown(true); setClienteSelecionado(null) }}
               onFocus={() => setShowDropdown(true)}
@@ -131,7 +162,27 @@ export default function OrdemForm() {
             {showDropdown && buscaCliente && !clienteSelecionado && (
               <div className="absolute z-20 w-full bg-white border border-gray-200 rounded-xl shadow-lg mt-1 max-h-48 overflow-y-auto">
                 {clientesFiltrados.length === 0 ? (
-                  <p className="p-3 text-sm text-gray-400 text-center">Nenhum cliente encontrado</p>
+                  <div className="p-3 space-y-2">
+                    <p className="text-sm text-gray-700">
+                      Cadastrar <span className="font-semibold">“{buscaCliente.trim()}”</span> como novo cliente:
+                    </p>
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      className="input-field"
+                      placeholder="WhatsApp do cliente (com DDD)"
+                      value={novoClienteTel}
+                      onChange={e => setNovoClienteTel(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={cadastrarClienteRapido}
+                      disabled={criandoCliente}
+                      className="w-full ac-bg text-white text-sm font-semibold rounded-xl py-2.5 disabled:opacity-60"
+                    >
+                      {criandoCliente ? 'Cadastrando...' : '+ Cadastrar cliente'}
+                    </button>
+                  </div>
                 ) : (
                   clientesFiltrados.map(c => (
                     <button
