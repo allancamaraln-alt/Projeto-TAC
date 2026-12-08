@@ -128,7 +128,7 @@ export function DemoEntrar() {
           </>
         ) : (
           <>
-            <IosSpinner size={34} color="#cbd5e1" label="Abrindo a demonstração" />
+            <IosSpinner size={36} label="Abrindo a demonstração" />
             <p className="mt-4 font-semibold">Abrindo o ClimaPro por dentro…</p>
             <p className="text-sm text-slate-400 mt-1">Conta de demonstração com dados fictícios</p>
           </>

@@ -207,12 +207,8 @@ html.dark .shadow-2xl { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.7) !importan
 /* — BottomNav separador — */
 html.dark nav.fixed { border-top: 1px solid rgb(44 55 74); }
 
-/* Indicador de carregamento estilo iPhone (ver components/IosSpinner.jsx) */
-.ios-spinner { position: relative; display: inline-block; }
-.ios-spinner > i {
-  position: absolute; left: 46%; top: 0; width: 8%; height: 27%;
-  border-radius: 999px; background: currentColor; opacity: .15;
-  transform-origin: 50% 185%;
-  animation: ios-spinner-fade 1s linear infinite;
-}
-@keyframes ios-spinner-fade { from { opacity: 1; } to { opacity: .15; } }
+/* Indicador de carregamento (ver components/IosSpinner.jsx) */
+.ios-spinner { animation: ios-spinner-giro .8s linear infinite; }
+.ios-spinner-trilha { stroke: rgba(120,120,128,.22); }
+html.dark .ios-spinner-trilha { stroke: rgba(235,235,245,.16); }
+@keyframes ios-spinner-giro { to { transform: rotate(360deg); } }
