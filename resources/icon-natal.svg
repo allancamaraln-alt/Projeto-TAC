@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- fundo: azul da marca indo pra um azul-noite -->
+    <radialGradient id="bg" cx="38%" cy="30%" r="85%">
+      <stop offset="0%" stop-color="#3cc4f5"/>
+      <stop offset="45%" stop-color="#1683c4"/>
+      <stop offset="100%" stop-color="#0a2f66"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="56%" r="42%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- gorro: veludo vermelho -->
+    <linearGradient id="gorro" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8f0d1f"/>
+      <stop offset="50%" stop-color="#d4213a"/>
+      <stop offset="100%" stop-color="#f0485c"/>
+    </linearGradient>
+    <linearGradient id="gorroSombra" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5c0614" stop-opacity=".55"/>
+      <stop offset="60%" stop-color="#5c0614" stop-opacity="0"/>
+    </linearGradient>
+    <!-- pelúcia branca -->
+    <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dfe9f3"/>
+    </linearGradient>
+    <radialGradient id="pompom" cx="38%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d5e2ef"/>
+    </radialGradient>
+    <filter id="brilho" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#051a3d" flood-opacity=".45"/>
+    </filter>
+    <filter id="sombraGorro" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#2a0208" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+
+  <!-- neve caindo -->
+  <g fill="#ffffff">
+    <circle cx="168" cy="210" r="9" opacity=".55"/>
+    <circle cx="246" cy="128" r="5" opacity=".45"/>
+    <circle cx="872" cy="300" r="8" opacity=".5"/>
+    <circle cx="806" cy="186" r="5" opacity=".4"/>
+    <circle cx="120" cy="560" r="6" opacity=".4"/>
+    <circle cx="904" cy="640" r="10" opacity=".45"/>
+    <circle cx="196" cy="842" r="8" opacity=".4"/>
+    <circle cx="830" cy="872" r="6" opacity=".45"/>
+    <circle cx="352" cy="930" r="5" opacity=".35"/>
+    <circle cx="660" cy="944" r="7" opacity=".35"/>
+    <circle cx="94" cy="380" r="4" opacity=".35"/>
+    <circle cx="938" cy="470" r="4" opacity=".35"/>
+  </g>
+
+
+  <!-- brilhos dourados -->
+  <g fill="#ffd977">
+    <path d="M 0 -34 C 4 -8, 8 -4, 34 0 C 8 4, 4 8, 0 34 C -4 8, -8 4, -34 0 C -8 -4, -4 -8, 0 -34 Z" transform="translate(268 250)"/>
+    <path d="M 0 -34 C 4 -8, 8 -4, 34 0 C 8 4, 4 8, 0 34 C -4 8, -8 4, -34 0 C -8 -4, -4 -8, 0 -34 Z" transform="translate(790 780) scale(.7)"/>
+    <path d="M 0 -34 C 4 -8, 8 -4, 34 0 C 8 4, 4 8, 0 34 C -4 8, -8 4, -34 0 C -8 -4, -4 -8, 0 -34 Z" transform="translate(800 420) scale(.45)" opacity=".85"/>
+  </g>
+
+  <!-- floco de neve da marca -->
+  <g transform="translate(512 604)" stroke="#ffffff" stroke-linecap="round" fill="none" filter="url(#brilho)">
+    <g id="braco">
+      <line x1="0" y1="0" x2="0" y2="-262" stroke-width="44"/>
+      <line x1="0" y1="-186" x2="-70" y2="-250" stroke-width="36"/>
+      <line x1="0" y1="-186" x2="70" y2="-250" stroke-width="36"/>
+    </g>
+    <use href="#braco" transform="rotate(60)"/>
+    <use href="#braco" transform="rotate(120)"/>
+    <use href="#braco" transform="rotate(180)"/>
+    <use href="#braco" transform="rotate(240)"/>
+    <use href="#braco" transform="rotate(300)"/>
+    <circle r="30" fill="#ffffff" stroke="none"/>
+  </g>
+
+  <!-- gorro de Papai Noel, inclinado sobre o braço de cima -->
+  <g transform="translate(498 306) rotate(-12) scale(.76)" filter="url(#sombraGorro)">
+    <!-- corpo do gorro: sobe e cai pra direita -->
+    <path d="M -150 20
+             C -140 -90, -80 -190, 20 -228
+             C 110 -262, 210 -236, 262 -150
+             C 230 -176, 170 -176, 128 -140
+             C 100 -110, 120 -40, 150 20 Z"
+          fill="url(#gorro)"/>
+    <path d="M -150 20 C -140 -90, -80 -190, 20 -228 C -40 -170, -70 -80, -60 20 Z" fill="url(#gorroSombra)"/>
+    <!-- reflexo do veludo -->
+    <path d="M -40 -150 C 20 -205, 110 -222, 180 -200" stroke="#ff8a98" stroke-width="10" stroke-linecap="round" fill="none" opacity=".45"/>
+    <!-- barra de pelúcia -->
+    <rect x="-182" y="-14" width="364" height="78" rx="39" fill="url(#pelo)"/>
+    <g fill="#c9d8e8" opacity=".7">
+      <circle cx="-120" cy="30" r="9"/><circle cx="-60" cy="18" r="7"/><circle cx="4" cy="34" r="9"/>
+      <circle cx="70" cy="20" r="7"/><circle cx="130" cy="34" r="8"/>
+    </g>
+    <!-- pompom -->
+    <circle cx="262" cy="-138" r="54" fill="url(#pompom)"/>
+    <g fill="#c9d8e8" opacity=".7"><circle cx="280" cy="-118" r="8"/><circle cx="246" cy="-150" r="6"/></g>
+  </g>
+</svg>
