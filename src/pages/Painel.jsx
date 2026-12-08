@@ -12,6 +12,7 @@ import {
 import { Card, CardTitle, IconTile } from '../components/ui/kit'
 import PrimeirosPassos from '../components/PrimeirosPassos'
 import PedirAvaliacao from '../components/PedirAvaliacao'
+import TrocarIconeAviso from '../components/TrocarIconeAviso'
 
 function diasParaData(dataIso) {
   const hoje = new Date()
@@ -199,6 +200,7 @@ export default function Painel() {
       </div>
 
       <div className="px-4 -mt-6 animate-fade-up space-y-5">
+        <TrocarIconeAviso />
         <PrimeirosPassos />
         <PedirAvaliacao />
 

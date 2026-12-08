@@ -13,6 +13,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="ClimaPro" />
     <title>ClimaPro — Ordens de Serviço para Técnicos</title>
+  <script>
+    // Ícone de Natal: marca, antes de qualquer outro script gravar algo, se este
+    // aparelho já tinha o app (ícone antigo) ou se é uma instalação nova (que já
+    // vem com o ícone novo). No iPhone, reinstalar o app na tela inicial começa
+    // com o armazenamento vazio. Ver src/components/TrocarIconeAviso.jsx.
+    try {
+      if (!localStorage.getItem('climapro:icone-natal')) {
+        localStorage.setItem('climapro:icone-natal', localStorage.length ? 'antigo' : 'novo')
+      }
+    } catch (e) {}
+  </script>
   <!-- Meta Pixel -->
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
